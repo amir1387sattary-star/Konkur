@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#08080A">
+    <title>سیستم جامع گزارش‌دهی کنکور | نسخه پرمیوم</title>
+    
+    <!-- فونت وزیرمتن -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <!-- کتابخانه ساخت تصویر -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        /* ==========================================================================
+           ۱. متغیرهای سراسری و سیستم طراحی (Design System)
+           ========================================================================== */
+        :root {
+            /* پالت رنگی اصلی */
+            --bg-base: #050508;
+            --bg-surface: #0B0C10;
+            --bg-panel: rgba(22, 24, 30, 0.65);
+            --bg-input: #FFFFFF;
+            
+            /* رنگ‌های تایپوگرافی */
+            --text-primary: #F8FAFC;
+            --text-secondary: #A1A1AA;
+            --text-inverse: #0F172A;
+            --text-muted: #64748B;
+            
+            /* رنگ‌های نئونی تاکیدی */
+            --accent-purple: #8B5CF6;
+            --accent-pink: #EC4899;
+            --accent-cyan: #06B6D4;
+            --accent-lime: #84CC16;
+            --accent-orange: #F97316;
+            --accent-blue: #3B82F6;
+            --accent-red: #EF4444;
+            --accent-green: #10B981;
+
+            /* رنگ پارت‌ها (Part Colors) */
+            --p-color-1: #8B5CF6;
+            --p-color-2: #06B6D4;
+            --p-color-3: #EC4899;
+            --p-color-4: #84CC16;
+            --p-color-5: #F97316;
+            --p-color-6: #3B82F6;
+
+            /* استایل‌های شیشه‌ای (Glassmorphism) */
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-border-hover: rgba(255, 255, 255, 0.15);
+            --glass-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.8);
+            --glass-blur: blur(24px) saturate(150%);
+
+            /* فواصل و گردی گوشه‌ها */
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+            --radius-full: 9999px;
+            
+            /* انیمیشن‌ها */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+            --transition-bounce: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            
+            /* فونت */
+            --font-main: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        /* ==========================================================================
+           ۲. ریست و تنظیمات پایه (Reset & Base)
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* اسکرول‌بار سفارشی */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-purple);
+            border-radius: var(--radius-full);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-pink);
+        }
+
+        /* ==========================================================================
+           ۳. لایه‌های پس‌زمینه (Background Layers)
+           ========================================================================== */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ambient-orbs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.35;
+            animation: floatOrb 20s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-purple);
+            top: -100px;
+            right: -100px;
+        }
+
+        .orb-2 {
+            width: 350px;
+            height: 350px;
+            background: var(--accent-pink);
+            bottom: -100px;
+            left: -100px;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-cyan);
+            top: 40%;
+            left: 30%;
+            opacity: 0.15;
+            animation-delay: -10s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, 50px) scale(1.1); }
+            100% { transform: translate(30px, -50px) scale(0.9); }
+        }
+
+        /* ==========================================================================
+           ۴. کانتینر اصلی و چیدمان (Layout)
+           ========================================================================== */
+        .app-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 15px 80px 15px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .app-container {
+                grid-template-columns: 1fr 480px;
+                padding: 30px 20px;
+                align-items: start;
+            }
+            .sticky-side {
+                position: sticky;
+                top: 30px;
+            }
+        }
+
+        /* ==========================================================================
+           ۵. کامپوننت‌های شیشه‌ای (Glass Panels)
+           ========================================================================== */
+        .glass-panel {
+            background: var(--bg-panel);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--glass-shadow);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color var(--transition-normal);
+        }
+
+        .glass-panel:hover {
+            border-color: var(--glass-border-hover);
+        }
+
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.5), transparent);
+        }
+
+        /* ==========================================================================
+           ۶. هدر سایت و داشبورد زنده (Header & Live Dashboard)
+           ========================================================================== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+            border-radius: var(--radius-md);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            box-shadow: 0 8px 20px -5px rgba(139, 92, 246, 0.5);
+        }
+
+        .brand-text h1 {
+            font-size: 18px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FFFFFF, #A78BFA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .brand-text p {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin: 2px 0 0 0;
+            font-weight: 600;
+        }
+
+        /* داشبورد زنده */
+        .live-dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .dash-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+            transition: transform var(--transition-fast);
+        }
+
+        .dash-item:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .dash-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .dash-value {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        .dash-value.highlight {
+            color: var(--accent-cyan);
+        }
+
+        /* ==========================================================================
+           ۷. فرم‌ها و ورودی‌ها (Forms & Inputs)
+           ========================================================================== */
+        .section-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: var(--accent-purple);
+            border-radius: var(--radius-full);
+            box-shadow: 0 0 10px var(--accent-purple);
+        }
+
+        .input-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .input-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+        }
+
+        .input-group label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            padding-right: 2px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="time"],
+        textarea {
+            width: 100%;
+            background: var(--bg-input);
+            border: 2px solid transparent;
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            font-family: var(--font-main);
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-inverse);
+            transition: all var(--transition-fast);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #94A3B8;
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            text-align: center;
+            /* حذف فلش‌های پیش‌فرض مرورگر */
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            line-height: 1.6;
+        }
+
+        /* اعتبارسنجی: حالت خطا */
+        input.error {
+            border-color: var(--accent-red) !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* ==========================================================================
+           ۸. کارت‌های پارت (Part Cards)
+           ========================================================================== */
+        .part-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            margin-bottom: 12px;
+            position: relative;
+            transition: all var(--transition-normal);
+            overflow: hidden;
+        }
+
+        .part-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .part-card::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 15%;
+            bottom: 15%;
+            width: 4px;
+            border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+            background: var(--card-color);
+            box-shadow: 0 0 12px var(--card-color);
+            transition: top var(--transition-normal), bottom var(--transition-normal);
+        }
+
+        .part-card:focus-within {
+            border-color: var(--card-color);
+            box-shadow: 0 8px 25px -10px var(--card-color);
+        }
+
+        .part-card:focus-within::before {
+            top: 5%;
+            bottom: 5%;
+        }
+
+        .part-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .part-badge {
+            background: var(--card-color);
+            color: #FFF;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 3px 12px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 4px 10px -2px var(--card-color);
+        }
+
+        /* ورودی‌های آماری داخل پارت */
+        .part-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-input-wrapper .icon {
+            position: absolute;
+            right: 10px;
+            font-size: 14px;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .stat-input-wrapper input {
+            padding-right: 32px;
+            padding-left: 8px;
+            font-size: 13px;
+            text-align: center;
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        /* ==========================================================================
+           ۹. انتخاب وضعیت (Mood Selector)
+           ========================================================================== */
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .mood-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 12px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            font-family: var(--font-main);
+        }
+
+        .mood-btn .emoji {
+            font-size: 24px;
+            filter: grayscale(1);
+            transition: filter var(--transition-normal);
+        }
+
+        .mood-btn .label {
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .mood-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .mood-btn.active {
+            background: rgba(139, 92, 246, 0.15);
+            border-color: var(--accent-purple);
+            color: var(--accent-purple);
+            transform: scale(1.03);
+            box-shadow: 0 5px 15px -5px rgba(139, 92, 246, 0.4);
+        }
+
+        .mood-btn.active .emoji {
+            filter: grayscale(0);
+        }
+
+        /* ==========================================================================
+           ۱۰. دکمه‌های اصلی (Buttons)
+           ========================================================================== */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: none;
+            font-family: var(--font-main);
+            font-size: 15px;
+            font-weight: 900;
+            color: #FFFFFF;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: all var(--transition-normal);
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple), var(--accent-pink));
+            background-size: 200% 200%;
+            animation: gradientMove 4s ease infinite;
+            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.6);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(139, 92, 246, 0.8);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #FCA5A5;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ==========================================================================
+           ۱۱. کارت خروجی گزارش (Report Card - برای عکس)
+           ========================================================================== */
+        .report-wrapper {
+            background: #0B0F19;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9);
+        }
+
+        /* این بخش دقیقاً به عکس تبدیل می‌شود */
+        .report-card {
+            background: #0B0F19;
+            padding: 25px;
+            position: relative;
+            width: 100%;
+            box-sizing: border-box;
+            direction: rtl;
+            font-family: var(--font-main);
+        }
+
+        /* الگوی نقطه‌چین پس‌زمینه کارت */
+        .report-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+        }
+
+        /* نور بالای کارت */
+        .report-card::after {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: 50%;
+            transform: translateX(50%);
+            width: 250px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.4), transparent 70%);
+            filter: blur(50px);
+            pointer-events: none;
+        }
+
+        .rc-header {
+            background: linear-gradient(135deg, #6366F1, #8B5CF6, #EC4899);
+            padding: 18px 20px;
+            border-radius: var(--radius-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 10px 25px -10px rgba(139, 92, 246, 0.6);
+        }
+
+        .rc-header-title {
+            font-size: 16px;
+            color: #FFF;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rc-date {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 800;
+            color: #FFF;
+        }
+
+        /* حلقه‌های آماری SVG */
+        .rc-rings {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            padding: 20px 10px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .rc-ring-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rc-ring-wrap {
+            position: relative;
+            width: 85px;
+            height: 85px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .rc-ring-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .rc-ring-svg circle {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+        }
+
+        .rc-ring-bg {
+            stroke: rgba(255, 255, 255, 0.08);
+        }
+
+        .rc-ring-val {
+            position: absolute;
+            font-size: 16px;
+            font-weight: 900;
+            color: #FFF;
+            text-shadow: 0 0 15px currentColor;
+        }
+
+        .rc-ring-lbl {
+            font-size: 11px;
+            color: #94A3B8;
+            font-weight: 700;
+        }
+
+        /* لیست پارت‌ها در کارت خروجی */
+        .rc-list {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .rc-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rc-item::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 15%;
+            bottom: 15%;
+            width: 4px;
+            background: var(--rc-color);
+            box-shadow: 0 0 15px var(--rc-color);
+            border-radius: 4px 0 0 4px;
+        }
+
+        .rc-item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .rc-item-sub {
+            font-size: 14px;
+            font-weight: 900;
+            color: #FFF;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rc-num {
+            background: var(--rc-color);
+            color: #FFF;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .rc-topic {
+            font-size: 11px;
+            color: #94A3B8;
+            font-weight: 600;
+        }
+
+        .rc-stats {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .rc-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 5px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 800;
+            color: #CBD5E1;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .rc-pill b {
+            color: #FFF;
+            font-weight: 900;
+        }
+
+        /* بخش خواب و یادداشت در کارت */
+        .rc-extra {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            font-size: 12px;
+            color: #CBD5E1;
+            position: relative;
+            z-index: 2;
+            line-height: 1.8;
+        }
+
+        .rc-extra strong {
+            color: #FFF;
+        }
+
+        .rc-extra-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .rc-extra-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .rc-footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: #DDD6FE;
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.15), rgba(236, 72, 153, 0.15));
+            padding: 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* حالت خالی */
+        .rc-empty {
+            text-align: center;
+            color: #64748B;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 30px;
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+        }
+
+        /* ==========================================================================
+           ۱۲. مودال‌ها و پیام‌های سیستم (Modals & Toasts)
+           ========================================================================== */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-normal);
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform: translateY(20px);
+            transition: transform var(--transition-bounce);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-img-wrap {
+            width: 100%;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: #0B0F19;
+        }
+
+        .modal-img-wrap img {
+            width: 100%;
+            display: block;
+        }
+
+        .modal-hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: var(--bg-surface);
+            color: #FFF;
+            padding: 12px 24px;
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all var(--transition-normal);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success { border-color: var(--accent-green); }
+        .toast.error { border-color: var(--accent-red); }
+
+        /* ==========================================================================
+           ۱۳. انیمیشن‌های بارگذاری (Loading Spinners)
+           ========================================================================== */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #FFF;
+            animation: spin 1s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ==========================================================================
+           ۱۴. تنظیمات ریسپانسیو (Media Queries)
+           ========================================================================== */
+        @media (max-width: 600px) {
+            .input-grid-3 {
+                grid-template-columns: 1fr 1fr;
+            }
+            .part-stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .part-stats-grid .stat-input-wrapper:last-child {
+                grid-column: span 2;
+            }
+            .live-dashboard {
+                grid-template-columns: 1fr 1fr;
+            }
+            .live-dashboard .dash-item:last-child {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .input-grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .part-stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .part-stats-grid .stat-input-wrapper:last-child {
+                grid-column: span 1;
+            }
+            .mood-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================================================
+         لایه‌های پس‌زمینه
+         ========================================================================== -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="ambient-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- ==========================================================================
+         کانتینر اصلی برنامه
+         ========================================================================== -->
+    <div class="app-container">
+        
+        <!-- ستون فرم‌ها و داشبورد -->
+        <main class="main-form-area">
+            
+            <!-- هدر -->
+            <div class="header">
+                <div class="brand">
+                    <div class="brand-icon">🚀</div>
+                    <div class="brand-text">
+                        <h1>سیستم گزارش‌دهی کنکور</h1>
+                        <p>ثبت دقیق عملکرد روزانه</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- داشبورد زنده -->
+            <div class="live-dashboard">
+                <div class="dash-item">
+                    <div class="dash-label">⏱ مجموع زمان</div>
+                    <div class="dash-value" id="dash-time">۰ دقیقه</div>
+                </div>
+                <div class="dash-item">
+                    <div class="dash-label">📝 مجموع تست</div>
+                    <div class="dash-value highlight" id="dash-tests">۰</div>
+                </div>
+                <div class="dash-item">
+                    <div class="dash-label">🎯 میانگین درصد</div>
+                    <div class="dash-value" id="dash-avg">۰٪</div>
+                </div>
+            </div>
+
+            <!-- پنل شیشه‌ای اصلی (فرم‌ها) -->
+            <div class="glass-panel">
+                
+                <!-- مشخصات کلی روز -->
+                <div class="section-title">مشخصات روز</div>
+                <div class="input-grid-3">
+                    <div class="input-group">
+                        <label>تاریخ</label>
+                        <input type="text" id="in-date" dir="ltr" placeholder="1403/05/12">
+                    </div>
+                    <div class="input-group">
+                        <label>ساعت خواب</label>
+                        <input type="time" id="in-sleep" dir="ltr">
+                    </div>
+                    <div class="input-group">
+                        <label>ساعت بیداری</label>
+                        <input type="time" id="in-wake" dir="ltr">
+                    </div>
+                </div>
+
+                <!-- وضعیت انرژی -->
+                <div class="section-title">وضعیت امروز</div>
+                <div class="mood-grid">
+                    <button type="button" class="mood-btn" data-mood="عالی">
+                        <span class="emoji">🤩</span><span class="label">عالی</span>
+                    </button>
+                    <button type="button" class="mood-btn active" data-mood="خوب">
+                        <span class="emoji">🙂</span><span class="label">خوب</span>
+                    </button>
+                    <button type="button" class="mood-btn" data-mood="معمولی">
+                        <span class="emoji">😐</span><span class="label">معمولی</span>
+                    </button>
+                    <button type="button" class="mood-btn" data-mood="خسته">
+                        <span class="emoji">😫</span><span class="label">خسته</span>
+                    </button>
+                </div>
+
+                <!-- پارت‌های مطالعه -->
+                <div class="section-title">پارت‌های مطالعه</div>
+                <div id="parts-container">
+                    <!-- توسط جاوااسکریپت پر می‌شود -->
+                </div>
+
+                <!-- یادداشت -->
+                <div class="section-title" style="margin-top: 20px;">یادداشت روزانه</div>
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <textarea id="in-notes" rows="3" placeholder="نکات مهم، مشکلات یا احساسات امروز..."></textarea>
+                </div>
+
+                <!-- دکمه‌های عملیات -->
+                <button class="btn btn-primary" id="btn-generate">
+                    <span id="btn-gen-icon">📸</span>
+                    <span id="btn-gen-text">ساخت و ذخیره تصویر</span>
+                </button>
+                <button class="btn btn-secondary" id="btn-copy">
+                    📋 کپی متن برای تلگرام
+                </button>
+                <button class="btn btn-danger" id="btn-clear">
+                    🗑 پاک کردن همه اطلاعات
+                </button>
+            </div>
+        </main>
+
+        <!-- ستون پیش‌نمایش -->
+        <aside class="sticky-side">
+            <div class="section-title" style="margin-bottom: 10px;">پیش‌نمایش زنده</div>
+            <div class="report-wrapper">
+                <div class="report-card" id="report-card">
+                    <!-- کارت خروجی توسط جاوااسکریپت پر می‌شود -->
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- ==========================================================================
+         مودال نمایش عکس نهایی
+         ========================================================================== -->
+    <div class="modal" id="image-modal">
+        <div class="modal-content">
+            <div class="modal-img-wrap">
+                <img id="out-image" src="" alt="گزارش نهایی">
+            </div>
+            <div class="modal-hint">
+                📱 <b>برای ذخیره:</b> انگشت خود را روی تصویر نگه دارید و گزینه "ذخیره تصویر" را انتخاب کنید.<br>
+                💻 <b>روی کامپیوتر:</b> راست کلیک کرده و Save Image as را بزنید.
+            </div>
+            <button class="btn btn-secondary" id="btn-close-modal" style="margin: 0;">بستن</button>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         کانتینر پیام‌های سیستم (Toast)
+         ========================================================================== -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ==========================================================================
+         اسکریپت‌های برنامه (JavaScript / OOP Architecture)
+         ========================================================================== -->
+    <script>
+        /**
+         * =====================================================================
+         * بخش ۱: ابزارهای کمکی (Utilities)
+         * =====================================================================
+         */
+        const Utils = {
+            // تبدیل اعداد انگلیسی به فارسی
+            toPersianDigits: function(num) {
+                if (num === null || num === undefined || num === '') return '۰';
+                const farsiDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+                return num.toString().replace(/\d/g, x => farsiDigits[x]);
+            },
+
+            // تبدیل اعداد فارسی به انگلیسی (برای ذخیره‌سازی)
+            toEnglishDigits: function(str) {
+                if (!str) return '';
+                const persianNumbers = [/۰/g, /۱/g, /۲/g, /۳/g, /۴/g, /۵/g, /۶/g, /۷/g, /۸/g, /۹/g];
+                for (let i = 0; i < 10; i++) {
+                    str = str.replace(persianNumbers[i], i);
+                }
+                return str;
+            },
+
+            // تبدیل دقیقه به ساعت و دقیقه
+            formatTime: function(minutes) {
+                const m = parseInt(minutes) || 0;
+                if (m >= 60) {
+                    const h = Math.floor(m / 60);
+                    const rem = m % 60;
+                    return `${Utils.toPersianDigits(h)}:${Utils.toPersianDigits(rem.toString().padStart(2, '0'))}`;
+                }
+                return `${Utils.toPersianDigits(m)}د`;
+            },
+
+            // گرفتن تاریخ امروز به شمسی
+            getToday: function() {
+                try {
+                    return new Date().toLocaleDateString('fa-IR');
+                } catch (e) {
+                    const d = new Date();
+                    return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+                }
+            },
+
+            // نمایش پیام (Toast)
+            showToast: function(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `
+                    <span>${type === 'success' ? '✅' : '❌'}</span>
+                    <span>${message}</span>
+                `;
+                container.appendChild(toast);
+                
+                // انیمیشن ورود
+                setTimeout(() => toast.classList.add('show'), 10);
+
+                // حذف خودکار
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            },
+
+            // محدود کردن مقدار عددی (Validation)
+            clampNumber: function(value, min, max) {
+                let num = parseInt(Utils.toEnglishDigits(value)) || 0;
+                if (num < min) num = min;
+                if (num > max) num = max;
+                return num;
+            }
+        };
+
+        /**
+         * =====================================================================
+         * بخش ۲: سیستم پس‌زمینه متحرک (Particle Engine)
+         * =====================================================================
+         */
+        class ParticleEngine {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.count = 50;
+                this.colors = ['#8B5CF6', '#EC4899', '#06B6D4'];
+                this.maxDistance = 120;
+                this.mouse = { x: null, y: null, radius: 100 };
+
+                this.init();
+                this.animate();
+            }
+
+            init() {
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                
+                for (let i = 0; i < this.count; i++) {
+                    this.particles.push(this.createParticle());
+                }
+
+                // ردیابی موس برای افکت تعاملی (در دسکتاپ)
+                window.addEventListener('mousemove', (e) => {
+                    this.mouse.x = e.x;
+                    this.mouse.y = e.y;
+                });
+
+                window.addEventListener('mouseout', () => {
+                    this.mouse.x = null;
+                    this.mouse.y = null;
+                });
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            createParticle() {
+                return {
+                    x: Math.random() * this.canvas.width,
+                    y: Math.random() * this.canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    radius: Math.random() * 2 + 1,
+                    color: this.colors[Math.floor(Math.random() * this.colors.length)],
+                    alpha: Math.random() * 0.5 + 0.1
+                };
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                for (let i = 0; i < this.particles.length; i++) {
+                    let p = this.particles[i];
+                    
+                    // حرکت
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    // برخورد با لبه‌ها
+                    if (p.x < 0 || p.x > this.canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > this.canvas.height) p.vy *= -1;
+
+                    // رسم ذره
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    this.ctx.fillStyle = p.color;
+                    this.ctx.globalAlpha = p.alpha;
+                    this.ctx.fill();
+
+                    // رسم خطوط اتصال
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        let p2 = this.particles[j];
+                        let dx = p.x - p2.x;
+                        let dy = p.y - p2.y;
+                        let dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < this.maxDistance) {
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(p.x, p.y);
+                            this.ctx.lineTo(p2.x, p2.y);
+                            this.ctx.strokeStyle = p.color;
+                            this.ctx.globalAlpha = (1 - dist / this.maxDistance) * 0.15;
+                            this.ctx.lineWidth = 1;
+                            this.ctx.stroke();
+                        }
+                    }
+                }
+
+                this.ctx.globalAlpha = 1;
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        /**
+         * =====================================================================
+         * بخش ۳: مدیریت داده‌ها و حافظه (Data Store)
+         * =====================================================================
+         */
+        class DataStore {
+            constructor() {
+                this.STORAGE_KEY = 'konkur_premium_report_v1';
+                this.state = this.getInitialState();
+                this.load();
+            }
+
+            getInitialState() {
+                return {
+                    date: Utils.getToday(),
+                    sleep: '',
+                    wake: '',
+                    mood: 'خوب',
+                    parts: Array.from({ length: 6 }, () => ({
+                        subject: '', topic: '', minutes: '', tests: '', percent: ''
+                    })),
+                    notes: ''
+                };
+            }
+
+            load() {
+                const saved = localStorage.getItem(this.STORAGE_KEY);
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        // بررسی صحت ساختار داده‌ها برای جلوگیری از کرش
+                        if (parsed.parts && Array.isArray(parsed.parts) && parsed.parts.length === 6) {
+                            this.state = parsed;
+                        } else {
+                            console.warn('Data structure mismatch. Resetting parts.');
+                            this.state = { ...parsed, parts: this.getInitialState().parts };
+                        }
+                    } catch (e) {
+                        console.error('Error parsing saved data:', e);
+                    }
+                }
+            }
+
+            save() {
+                try {
+                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
+                } catch (e) {
+                    console.error('Failed to save to localStorage', e);
+                }
+            }
+
+            update(key, value) {
+                this.state[key] = value;
+                this.save();
+            }
+
+            updatePart(index, field, value) {
+                if (this.state.parts[index]) {
+                    this.state.parts[index][field] = value;
+                    this.save();
+                }
+            }
+
+            clear() {
+                localStorage.removeItem(this.STORAGE_KEY);
+                this.state = this.getInitialState();
+                this.save();
+            }
+        }
+
+        /**
+         * =====================================================================
+         * بخش ۴: مدیریت رابط کاربری (UI Manager)
+         * =====================================================================
+         */
+        class UIManager {
+            constructor(store) {
+                this.store = store;
+                this.partColors = ['#8B5CF6', '#06B6D4', '#EC4899', '#84CC16', '#F97316', '#3B82F6'];
+                
+                this.elements = {
+                    date: document.getElementById('in-date'),
+                    sleep: document.getElementById('in-sleep'),
+                    wake: document.getElementById('in-wake'),
+                    notes: document.getElementById('in-notes'),
+                    partsContainer: document.getElementById('parts-container'),
+                    reportCard: document.getElementById('report-card'),
+                    dashTime: document.getElementById('dash-time'),
+                    dashTests: document.getElementById('dash-tests'),
+                    dashAvg: document.getElementById('dash-avg'),
+                    btnGenerate: document.getElementById('btn-generate'),
+                    btnGenIcon: document.getElementById('btn-gen-icon'),
+                    btnGenText: document.getElementById('btn-gen-text'),
+                    btnCopy: document.getElementById('btn-copy'),
+                    btnClear: document.getElementById('btn-clear'),
+                    modal: document.getElementById('image-modal'),
+                    outImage: document.getElementById('out-image'),
+                    btnCloseModal: document.getElementById('btn-close-modal')
+                };
+
+                this.buildForm();
+                this.bindEvents();
+                this.syncFromState();
+                this.render();
+            }
+
+            buildForm() {
+                this.elements.partsContainer.innerHTML = '';
+                
+                for (let i = 0; i < 6; i++) {
+                    const color = this.partColors[i];
+                    const p = this.store.state.parts[i];
+                    
+                    const cardHTML = `
+                        <div class="part-card" style="--card-color: ${color}" data-index="${i}">
+                            <div class="part-header">
+                                <span class="part-badge">پارت ${Utils.toPersianDigits(i + 1)}</span>
+                            </div>
+                            <div class="input-grid-2">
+                                <div class="input-group">
+                                    <input type="text" class="p-subject" placeholder="نام درس (مثلاً: ریاضی)" value="${p.subject}">
+                                </div>
+                                <div class="input-group">
+                                    <input type="text" class="p-topic" placeholder="مبحث" value="${p.topic}">
+                                </div>
+                            </div>
+                            <div class="part-stats-grid">
+                                <div class="stat-input-wrapper">
+                                    <span class="icon">⏱</span>
+                                    <input type="number" class="p-minutes" placeholder="دقیقه" value="${p.minutes}" min="0">
+                                </div>
+                                <div class="stat-input-wrapper">
+                                    <span class="icon">📝</span>
+                                    <input type="number" class="p-tests" placeholder="تست" value="${p.tests}" min="0">
+                                </div>
+                                <div class="stat-input-wrapper">
+                                    <span class="icon">🎯</span>
+                                    <input type="number" class="p-percent" placeholder="درصد" value="${p.percent}" min="0" max="100">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    this.elements.partsContainer.insertAdjacentHTML('beforeend', cardHTML);
+                }
+            }
+
+            bindEvents() {
+                // ورودی‌های اصلی
+                const bindInput = (el, key) => {
+                    if (el) {
+                        el.addEventListener('input', (e) => {
+                            this.store.update(key, e.target.value);
+                            this.render();
+                        });
+                    }
+                };
+
+                bindInput(this.elements.date, 'date');
+                bindInput(this.elements.sleep, 'sleep');
+                bindInput(this.elements.wake, 'wake');
+                bindInput(this.elements.notes, 'notes');
+
+                // انتخاب وضعیت (Mood)
+                document.querySelectorAll('.mood-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+                        e.currentTarget.classList.add('active');
+                        this.store.update('mood', e.currentTarget.dataset.mood);
+                        this.render();
+                    });
+                });
+
+                // ورودی‌های پارت‌ها (Event Delegation)
+                this.elements.partsContainer.addEventListener('input', (e) => {
+                    const target = e.target;
+                    if (!target.matches('input')) return;
+
+                    const card = target.closest('.part-card');
+                    const index = parseInt(card.dataset.index);
+                    
+                    let field = '';
+                    let max = null;
+
+                    if (target.classList.contains('p-subject')) field = 'subject';
+                    else if (target.classList.contains('p-topic')) field = 'topic';
+                    else if (target.classList.contains('p-minutes')) { field = 'minutes'; max = 1440; }
+                    else if (target.classList.contains('p-tests')) { field = 'tests'; max = 1000; }
+                    else if (target.classList.contains('p-percent')) { field = 'percent'; max = 100; }
+
+                    if (field) {
+                        let val = target.value;
+                        // اعتبارسنجی درصد
+                        if (field === 'percent' && parseInt(val) > 100) {
+                            target.classList.add('error');
+                            val = '100';
+                            target.value = val;
+                            setTimeout(() => target.classList.remove('error'), 500);
+                        } else if (max !== null && parseInt(val) > max) {
+                            target.classList.add('error');
+                            val = max.toString();
+                            target.value = val;
+                            setTimeout(() => target.classList.remove('error'), 500);
+                        } else if (parseInt(val) < 0) {
+                            target.classList.add('error');
+                            val = '0';
+                            target.value = val;
+                            setTimeout(() => target.classList.remove('error'), 500);
+                        }
+
+                        this.store.updatePart(index, field, Utils.toEnglishDigits(val));
+                        this.render();
+                    }
+                });
+
+                // دکمه‌ها
+                this.elements.btnGenerate.addEventListener('click', () => this.handleGenerateImage());
+                this.elements.btnCopy.addEventListener('click', () => this.handleCopyText());
+                this.elements.btnClear.addEventListener('click', () => this.handleClear());
+                this.elements.btnCloseModal.addEventListener('click', () => {
+                    this.elements.modal.classList.remove('active');
+                });
+            }
+
+            syncFromState() {
+                const s = this.store.state;
+                this.elements.date.value = s.date;
+                this.elements.sleep.value = s.sleep;
+                this.elements.wake.value = s.wake;
+                this.elements.notes.value = s.notes;
+
+                document.querySelectorAll('.mood-btn').forEach(btn => {
+                    if (btn.dataset.mood === s.mood) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+            }
+
+            createRingSVG(percent, color, valueText, labelText) {
+                const p = Math.max(0, Math.min(100, percent));
+                const radius = 30;
+                const circumference = 2 * Math.PI * radius;
+                const strokeDashoffset = circumference - (p / 100) * circumference;
+                
+                return `
+                    <div class="rc-ring-item">
+                        <div class="rc-ring-wrap">
+                            <svg class="rc-ring-svg">
+                                <circle class="rc-ring-bg" cx="42.5" cy="42.5" r="${radius}"></circle>
+                                <circle cx="42.5" cy="42.5" r="${radius}" stroke="${color}" 
+                                        stroke-dasharray="${circumference}" 
+                                        stroke-dashoffset="${strokeDashoffset}"
+                                        style="filter: drop-shadow(0 0 6px ${color});">
+                                </circle>
+                            </svg>
+                            <div class="rc-ring-val" style="color: ${color}">${valueText}</div>
+                        </div>
+                        <div class="rc-ring-lbl">${labelText}</div>
+                    </div>
+                `;
+            }
+
+            render() {
+                const s = this.store.state;
+                let totalMin = 0, totalTests = 0, totalPct = 0, activeCount = 0;
+                let partsHTML = '';
+
+                // محاسبات و ساخت HTML پارت‌ها
+                s.parts.forEach((p, index) => {
+                    const min = parseInt(p.minutes) || 0;
+                    const tst = parseInt(p.tests) || 0;
+                    const pct = parseInt(p.percent) || 0;
+
+                    if (p.subject || p.topic || min || tst || pct) {
+                        activeCount++;
+                        totalMin += min;
+                        totalTests += tst;
+                        totalPct += pct;
+
+                        let pillsHTML = '';
+                        if (min > 0) pillsHTML += `<div class="rc-pill">⏱ <b>${Utils.toPersianDigits(min)}</b> دقیقه</div>`;
+                        if (tst > 0) pillsHTML += `<div class="rc-pill">📝 <b>${Utils.toPersianDigits(tst)}</b> تست</div>`;
+                        if (pct > 0) pillsHTML += `<div class="rc-pill">🎯 <b>${Utils.toPersianDigits(pct)}٪</b></div>`;
+
+                        partsHTML += `
+                            <div class="rc-item" style="--rc-color: ${this.partColors[index]}">
+                                <div class="rc-item-head">
+                                    <div class="rc-item-sub">
+                                        <span class="rc-num">${Utils.toPersianDigits(index + 1)}</span>
+                                        ${p.subject || 'بدون عنوان'}
+                                    </div>
+                                    <div class="rc-topic">${p.topic}</div>
+                                </div>
+                                <div class="rc-stats">${pillsHTML}</div>
+                            </div>
+                        `;
+                    }
+                });
+
+                // محاسبات نهایی
+                let averagePct = activeCount ? Math.round(totalPct / activeCount) : 0;
+                let timeStr = Utils.formatTime(totalMin);
+                
+                // درصدهای حلقه‌ها (هدف: ۱۲ ساعت، ۲۰۰ تست)
+                let timePct = Math.min(100, (totalMin / 720) * 100);
+                let testPct = Math.min(100, (totalTests / 200) * 100);
+
+                // به‌روزرسانی داشبورد زنده
+                this.elements.dashTime.textContent = totalMin >= 60 ? timeStr + ' ساعت' : timeStr + ' دقیقه';
+                this.elements.dashTests.textContent = Utils.toPersianDigits(totalTests);
+                this.elements.dashAvg.textContent = Utils.toPersianDigits(averagePct) + '٪';
+
+                // ساخت کارت خروجی
+                let cardHTML = `
+                    <div class="rc-header">
+                        <div class="rc-header-title">🎯 گزارش کار روزانه</div>
+                        <div class="rc-date">${s.date || '---'}</div>
+                    </div>
+                    
+                    <div class="rc-rings">
+                        ${this.createRingSVG(timePct, '#A78BFA', timeStr, 'زمان کل')}
+                        ${this.createRingSVG(testPct, '#22D3EE', Utils.toPersianDigits(totalTests), 'مجموع تست')}
+                        ${this.createRingSVG(averagePct, '#F472B6', Utils.toPersianDigits(averagePct) + '٪', 'میانگین')}
+                    </div>
+
+                    <div class="rc-list">
+                        ${activeCount > 0 ? partsHTML : '<div class="rc-empty">اطلاعاتی ثبت نشده است</div>'}
+                    </div>
+                `;
+
+                // بخش خواب و یادداشت
+                if (s.sleep || s.wake || s.notes) {
+                    cardHTML += `<div class="rc-extra">`;
+                    if (s.sleep || s.wake) {
+                        cardHTML += `
+                            <div class="rc-extra-row">
+                                🛌 <strong>خواب/بیداری:</strong> ${s.sleep ? s.sleep : '--'} تا ${s.wake ? s.wake : '--'}
+                            </div>
+                        `;
+                    }
+                    if (s.mood) {
+                        cardHTML += `
+                            <div class="rc-extra-row">
+                                ⚡ <strong>انرژی:</strong> ${s.mood}
+                            </div>
+                        `;
+                    }
+                    if (s.notes) {
+                        cardHTML += `
+                            <div class="rc-extra-row">
+                                📝 <strong>یادداشت:</strong> ${s.notes}
+                            </div>
+                        `;
+                    }
+                    cardHTML += `</div>`;
+                }
+
+                cardHTML += `<div class="rc-footer">✨ با تلاش مستمر، نتیجه حتمی است</div>`;
+                this.elements.reportCard.innerHTML = cardHTML;
+            }
+
+            handleGenerateImage() {
+                if (typeof html2canvas === 'undefined') {
+                    Utils.showToast('کتابخانه عکس لود نشده است. اینترنت را چک کنید.', 'error');
+                    return;
+                }
+
+                const btn = this.elements.btnGenerate;
+                const icon = this.elements.btnGenIcon;
+                const text = this.elements.btnGenText;
+
+                btn.disabled = true;
+                icon.innerHTML = '<span class="spinner"></span>';
+                text.textContent = 'در حال ساخت...';
+
+                // کپی کردن کارت برای رندر ایزوله (جلوگیری از باگ‌های موبایل)
+                const originalCard = this.elements.reportCard;
+                const clone = originalCard.cloneNode(true);
+                clone.style.width = '420px';
+                clone.style.position = 'absolute';
+                clone.style.left = '-9999px';
+                clone.style.top = '0';
+                clone.style.backgroundColor = '#0B0F19'; // پس‌زمینه سالید
+                document.body.appendChild(clone);
+
+                // کمی تاخیر برای رندر فونت‌ها
+                setTimeout(() => {
+                    html2canvas(clone, {
+                        scale: 3,
+                        backgroundColor: '#0B0F19',
+                        useCORS: true,
+                        logging: false
+                    }).then(canvas => {
+                        document.body.removeChild(clone);
+                        btn.disabled = false;
+                        icon.textContent = '📸';
+                        text.textContent = 'ساخت و ذخیره تصویر';
+
+                        const imgData = canvas.toDataURL('image/png');
+                        this.elements.outImage.src = imgData;
+                        this.elements.modal.classList.add('active');
+                        Utils.showToast('تصویر با موفقیت ساخته شد!');
+                    }).catch(err => {
+                        console.error('Image Generation Error:', err);
+                        document.body.removeChild(clone);
+                        btn.disabled = false;
+                        icon.textContent = '📸';
+                        text.textContent = 'ساخت و ذخیره تصویر';
+                        Utils.showToast('خطا در ساخت تصویر', 'error');
+                    });
+                }, 100);
+            }
+
+            handleCopyText() {
+                const s = this.store.state;
+                let text = `📊 گزارش روزانه کنکور\n🗓 تاریخ: ${s.date}\n\n`;
+                let totalMin = 0, totalTests = 0, totalPct = 0, count = 0;
+
+                s.parts.forEach((p, i) => {
+                    const min = parseInt(p.minutes) || 0;
+                    const tst = parseInt(p.tests) || 0;
+                    const pct = parseInt(p.percent) || 0;
+
+                    if (p.subject || p.topic || min || tst || pct) {
+                        totalMin += min; totalTests += tst; totalPct += pct; count++;
+                        text += `🔹 پارت ${i+1}: ${p.subject || 'بدون عنوان'} (${p.topic})\n`;
+                        if (min) text += `   ⏱ ${min} دقیقه\n`;
+                        if (tst) text += `   📝 ${tst} تست\n`;
+                        if (pct) text += `   🎯 ${pct}٪\n\n`;
+                    }
+                });
+
+                if (count === 0) {
+                    Utils.showToast('اطلاعاتی برای کپی وجود ندارد', 'error');
+                    return;
+                }
+
+                let avg = Math.round(totalPct / count);
+                text += `📈 جمع‌بندی:\n⏱ مجموع زمان: ${totalMin} دقیقه\n📝 مجموع تست: ${totalTests}\n🎯 میانگین: ${avg}٪\n\n`;
+                if (s.sleep || s.wake) text += `🛌 خواب/بیداری: ${s.sleep} تا ${s.wake}\n`;
+                text += `⚡ انرژی: ${s.mood}\n`;
+                if (s.notes) text += `📝 یادداشت: ${s.notes}\n`;
+                text += `\n✨ با تلاش مستمر، نتیجه حتمی است`;
+
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        Utils.showToast('متن گزارش کپی شد!');
+                    }).catch(() => {
+                        Utils.showToast('خطا در کپی کردن متن', 'error');
+                    });
+                } else {
+                    // Fallback
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    Utils.showToast('متن گزارش کپی شد!');
+                }
+            }
+
+            handleClear() {
+                if (confirm('آیا از پاک کردن تمام اطلاعات مطمئن هستید؟')) {
+                    this.store.clear();
+                    this.elements.partsContainer.innerHTML = '';
+                    this.buildForm();
+                    this.syncFromState();
+                    this.render();
+                    Utils.showToast('اطلاعات با موفقیت پاک شد');
+                }
+            }
+        }
+
+        /**
+         * =====================================================================
+         * بخش ۵: راه‌اندازی برنامه (Initialization)
+         * =====================================================================
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // ۱. راه‌اندازی پس‌زمینه
+            new ParticleEngine('bg-canvas');
+
+            // ۲. راه‌اندازی دیتابیس محلی
+            const store = new DataStore();
+
+            // ۳. راه‌اندازی رابط کاربری
+            new UIManager(store);
+        });
+
+    </script>
+</body>
+</html>
